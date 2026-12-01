@@ -23,6 +23,8 @@ from utils import is_safe_content, is_safe_url, filter_search_results
 from .crawler import LiveCrawler, trace_config
 from .store import LiveStore
 from .local import LocalSearch
+from .collector import ContinuousIndexer
+from .frontier import SharedHostRateLimiter
 
 LOG = logging.getLogger(__name__)
 
@@ -59,6 +61,12 @@ class LiveSearchService:
         self._cooldown = {}
         self._host_cooldown = {}
         self._sitemaps = OrderedDict()
+        self.collector = ContinuousIndexer(self)
+        self.rate_limiter = SharedHostRateLimiter(self.rate_limiter, self.collector.queue)
+
+    def start_collector(self):
+        if os.getenv('TECHNOGO_COLLECTOR_ENABLED', 'false' if os.getenv('VERCEL') else 'true').lower() in {'1','true','yes'}:
+            self.collector.start()
 
     async def sitemap_urls(self, roots, query):
         bot=LiveCrawler(self.store,self,max_pages=1)
@@ -101,6 +109,7 @@ class LiveSearchService:
             self.robots = RobotsManager(self.session,DEFAULT_USER_AGENT)
 
     async def close(self):
+        await self.collector.close()
         tasks=list(self._pending.values())
         for task in tasks:
             task.cancel()
@@ -209,6 +218,7 @@ class LiveSearchService:
         async with self._slots:
             start=monotonic()
             candidates=await self.discover(query,language,local)
+            await asyncio.to_thread(self.collector.enqueue, candidates)
             crawler=LiveCrawler(self.store,self,max_pages=self.max_pages)
             if not candidates:
                 return {'state':'unavailable','indexed':0,'discovered':0,'message':'Yangi internet manbasi topilmadi yoki ulanish mavjud emas.'}

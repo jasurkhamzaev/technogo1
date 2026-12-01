@@ -391,8 +391,6 @@ document.addEventListener('DOMContentLoaded', () => {
             currentOffset = 0;
         } else {
             if (loader) loader.style.display = 'block';
-            const liveStatus=document.getElementById('liveSearchStatus');
-            if (liveStatus) liveStatus.textContent='Natijalar mavjud indeksdan davom ettirilmoqda.';
         }
 
         // KATEGORIYALARGA KO'RA YO'NALTIRISH
@@ -419,23 +417,12 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(async response => { if (!response.ok) throw new Error('Live unavailable'); return response.json(); })
             .catch(() => ({live:{state:'unavailable',indexed:0}})) : null;
 
-        function showLiveState(report) {
-            if (version !== searchVersion) return;
-            let status=document.getElementById('liveSearchStatus');
-            if (!status) {
-                status=document.createElement('div'); status.id='liveSearchStatus'; status.className='live-search-status'; status.setAttribute('role','status');
-                const stats=resultsArea.querySelector('.search-stats');
-                if (stats) stats.after(status); else resultsArea.prepend(status);
-            }
-            status.textContent = !report ? 'TechnoBot internetdagi sahifalarni tekshiryapti…' : report.state === 'disabled' ? 'Lokal indeks bo‘yicha natijalar.' : report.indexed > 0 ? `TechnoBot: ${report.indexed} ta sahifa indekslandi, natijalar yangilandi.` : report.state === 'unavailable' ? 'Internet manbalari hozircha mavjud emas. Lokal natijalar ko‘rsatilmoqda.' : report.state === 'busy' ? 'Internet tekshiruvi band. Lokal natijalar ko‘rsatilmoqda.' : report.timed_out ? 'Internet tekshiruvi vaqt chegarasiga yetdi. Mavjud natijalar ko‘rsatilmoqda.' : 'Tekshiruv tugadi. Yangi sahifa indekslanmadi; mavjud natijalar ko‘rsatilmoqda.';
-        }
-
         try {
             const response = options.data ? {ok:true} : await fetch(`/api/search?q=${encodeURIComponent(baseQuery)}&limit=${limit}&offset=${currentOffset}`, {signal});
             const data = options.data || await response.json();
             if (version !== searchVersion) return;
             if (!response.ok || data.status === 'error') throw new Error(data.message || 'Qidiruv xatosi');
-            const timeTaken = options.elapsedSeconds || ((Date.now() - startTime) / 1000).toFixed(2);
+            const timeTaken = Math.max(0.01, Number(options.elapsedSeconds ?? ((Date.now() - startTime) / 1000))).toFixed(2);
             if (loader) loader.style.display = 'none';
 
             if (!append && data.results && data.results.length > 0) {
@@ -573,14 +560,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
                 safeCreateIcons();
             }
-            if (options.report) showLiveState(options.report);
             if (liveJob) {
-                showLiveState(null);
                 liveJob.then(data => {
                     if (version !== searchVersion || currentOffset !== 0) return;
                     if (data.live?.indexed > 0 && data.results) {
                         performSearch(baseQuery,false,{data,report:data.live,live:false,elapsedSeconds:((Date.now()-startTime)/1000).toFixed(2)});
-                    } else showLiveState(data.live || {state:'unavailable',indexed:0});
+                    }
                 });
             }
         } catch (error) {

@@ -1,5 +1,71 @@
 TECHNOGO AUDIT & WORK REPORT — 2026-12-01
 
+LATEST UPDATE: CONTINUOUS INDEXING + VERCEL DNS
+
+1. FIXED ISSUES
+- Removed bot progress/completion banners from the search results UI.
+- Local results remain immediate; live results still update without banners.
+
+2. IMPLEMENTED FEATURES
+- Durable, bounded frontier with atomic leases, restart recovery, retry/backoff
+  and scheduled refresh in a separate SQLite sidecar (search cache unaffected).
+- Native worker link discovery persists follow-up URLs into this frontier.
+- Existing crawler URLs, local document URLs, configured seeds and live-search
+  discoveries feed the same collector. No paid search API key is required.
+- Shared per-host pacing and Retry-After across web and collector processes.
+- Embedded web background task, `main.py collect [--once] [--seed URL...]`,
+  dedicated systemd worker and Vercel DNS + separate server instructions.
+- TORA, technogo_crawler.py, utils.py, filters.json and security/validator.py
+  protected hashes remain unchanged. Live adapter changes add scheduling only.
+
+3. EXECUTED TESTS & COMMANDS
+- python3 -m pytest tests -q -p no:cacheprovider: 111 passed.
+- python3 -m compileall -q realtime main.py api.py; node --check static/script.js
+- python3 tests/smoke_collector_internet.py: PASS. Actual CLI process collected
+  2 real pages (Python.org and Wikipedia), saved 40 discovered links, reopened
+  the queue/database and retrieved real persisted results ranked by TORA.
+- python3 tests/browser_live_smoke.py: PASS. 5 real pages indexed; desktop/mobile
+  rendering, TORA retrieval and absence of the bot banner verified; no JS errors.
+- python3 tests/browser_search_smoke.py: PASS. Pagination, stale-response guards,
+  mobile and real local results; repeated API calls around 9-12 ms in that run.
+- Live main-server `fransiya` query: 2 existing external pages updated,
+  total 13 results, ranked_by=tora; native crawl reached its time budget.
+- Main localhost health/search/script endpoints returned 200. New frontend script
+  contains no old bot banner. Main background queue populated with 975 sources;
+  first observed batch recorded 4 retries (not claimed as successful indexing).
+
+4. VERIFIED END-TO-END FLOWS
+- Real Internet -> native TechnoGOBot -> existing index -> TORA -> browser.
+- Real collect CLI -> new durable links -> process exit -> reopened queue/index.
+- Controlled tests cover blocked URLs, robots, noindex, nofollow, dedupe,
+  content updates, leases, retries, bounds and cross-process host pacing.
+
+5. REMAINING ISSUES
+- Reachable public web discovery is not a complete global Internet index.
+- Queue has a configurable 100000 URL bound; new URLs stop at capacity.
+- Automated tests have one existing Starlette/httpx deprecation warning.
+- Original in-memory account sessions still require one API worker.
+
+6. EXTERNAL BLOCKERS & REQUIREMENTS
+BLOCKED: public technogo.uz DNS migration, hosting and always-on server bot.
+User selected Vercel DNS + separate server, but supplied Vercel routing details:
+216.198.79.1, ns1.vercel-dns.com, ns2.vercel-dns.com,
+206b6577bb9e9543.vercel-dns-017.com. ARIN identifies the IP as VERCEL-05.
+No actual VPS/hosting address or authorized remote server connection is available.
+Latest public DNS query still returned nsone.net nameservers and no root A answer.
+Vercel integration is not confirmed connected; DNS writes were not performed.
+Required action: provide a persistent backend/worker host and connect the Vercel
+account, or apply documented DNS records in the appropriate provider dashboard.
+Verification: public health/robots/sitemap, live query, persistent collector logs.
+
+7. ARCHITECTURE STATUS MATRIX (LATEST)
+Crawler / Parser / Storage / Indexer / TORA / Search API: PASS in executed tests.
+Frontend and local end-to-end: PASS in executed desktop/mobile browser tests.
+Durable collector and automated tests: PASS.
+Public domain / production deployment / 24-hour unattended operation: BLOCKED.
+
+PRIOR DOMAIN READINESS REPORT (HISTORICAL)
+
 1. FIXED ISSUES
 - robots.txt was not exposed by the backend and referenced yourdomain.uz.
 - HTTPS login now sets Secure cookies; local HTTP login remains supported.

@@ -64,6 +64,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app):
     db._start_auto_sync()
+    live_search.start_collector()
     try:
         yield
     finally:

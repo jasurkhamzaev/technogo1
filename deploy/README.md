@@ -1,5 +1,80 @@
 # technogo.uz — server va DNS
 
+## Tanlangan joylashtirish: Vercel DNS + alohida server
+
+Vercel bu yerda DNS boshqaradi; Python backend, doimiy SQLite indeksi va bot
+alohida Linux serverda ishlaydi. Vercel Functions vaqtinchalik fayl tizimi
+uzluksiz crawler va ushbu lokal baza uchun doimiy saqlash o'rnini bosmaydi.
+Rasmiy manbalar: [DNS yozuvlari](https://vercel.com/docs/domains/managing-dns-records),
+[runtime fayl tizimi](https://vercel.com/docs/functions/runtimes).
+
+1. Vercel Domains bo'limida `technogo.uz` DNS zonasi ochiladi. Registratordagi
+   nameserverlar Vercel aynan shu domen uchun ko'rsatgan qiymatlarga mos bo'lsin.
+2. `@` uchun A yozuvi alohida serverning **haqiqiy ommaviy IPv4** manziliga,
+   `www` uchun CNAME yozuvi `technogo.uz` ga yo'naltiriladi.
+3. Shu nomdagi eski A/AAAA/CNAME yozuvlar bilan ziddiyat bo'lmasin. MX/TXT
+   yozuvlarini saqlang. Server IP manzili berilmagan; taxminiy qiymat qo'yilmagan.
+4. Pastdagi Caddy va systemd sozlamalari shu serverga o'rnatiladi; so'rovlar
+   technogo.uz -> server -> FastAPI ga boradi. Login va API bir domen ostida qoladi.
+
+Foydalanuvchi bergan Vercel qiymatlari:
+
+| Turi | Nomi | Qiymat |
+| --- | --- | --- |
+| NS (registratorda) | domen delegatsiyasi | `ns1.vercel-dns.com`, `ns2.vercel-dns.com` |
+| A (Vercel loyihasiga yo'naltirish) | `@` | `216.198.79.1` |
+| CNAME (Vercel panelidagi domen ko'rsatmasiga muvofiq) | odatda `www` | `206b6577bb9e9543.vercel-dns-017.com.` |
+
+Bu qiymatlar Vercel'ga yo'naltirish uchun berilgan. Ular alohida VPS manzili emas.
+ARIN RDAP tekshiruvida `216.198.79.1` nomi `VERCEL-05` bo'ldi.
+DNS-only + VPS rejasida root A yozuviga **VPS IP** qo'yiladi; yuqoridagi Vercel
+yo'naltirishlarini VPS o'rniga qo'ymang. Vercel'dagi frontend variantida backend
+va bot uchun alohida server hamda unga HTTPS yo'naltirish kerak bo'ladi; bu
+server manzili hali berilmagan. Hech qanday DNS yozuvi avtomatik o'zgartirilmadi.
+
+Bu repo Vercel hisobiga ulanmagan. DNS ko'chirilgani yoki ommaviy serverga
+joylashtirilgani hali tasdiqlanmagan. Quyidagi nsone.net natijasi avvalgi
+tekshiruv holati bo'lib, tanlangan Vercel rejasining bajarilgani degani emas.
+
+## Uzluksiz internet yig'ish
+
+Mahalliy web server odatda ichki fon botini ham ishga tushiradi. O'chirish:
+`TECHNOGO_COLLECTOR_ENABLED=false`. Ishlab turgan asosiy bot va filtrlarga
+tegmasdan alohida yig'uvchi ishga tushirish:
+
+```sh
+python main.py collect --seed https://www.python.org/about/
+python main.py collect --once --seed https://www.python.org/about/
+```
+
+`--once` bir navbatni bajaradi. Oddiy `collect` restartgacha ishlaydi.
+Bot mavjud crawler manzillari, lokal indeksdagi URLlar, sozlangan seedlar va
+jonli qidiruv topgan manbalardan boshlaydi. Sahifalardagi ruxsat etilgan havolalar
+diskdagi navbatga tushadi; keyingi navbatlar ularni oladi. Natija to'g'ridan-to'g'ri
+mavjud lokal indeksga yoziladi va keyingi qidiruvda TORA orqali tartiblanadi.
+Bu to'liq global veb indeksini kafolatlamaydi; qamrov seed/havola/tarmoq bilan cheklanadi.
+
+Navbat `<search DB>.frontier.db` da saqlanadi. Lease, retry va qayta tekshirish
+vaqtlari restartdan keyin saqlanadi. Standart cheklovlar: 4 sahifa/navbat,
+25 soniya/navbat, navbatlar oralig'i 30 soniya, qayta ko'rish 24 soat,
+100000 URL sig'im. `.env.live.example` orqali boshqariladi. Sig'imga yetganda
+yangi URL qo'shilmaydi; mavjudlari qayta tekshirilishda davom etadi.
+Robots, noindex, nofollow, mavjud bloklar va SSRF himoyasi saqlanadi.
+Web va alohida bot bir xil frontier yo'lidan foydalansa, host bo'yicha kutish
+hamda Retry-After ham ikkala jarayon o'rtasida muvofiqlashtiriladi.
+
+Production serverda `.env.production.example` dagi kabi ichki botni o'chirib,
+`deploy/technogo-collector.service` ni `/etc/systemd/system/` ga ko'chiring:
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now technogo technogo-collector
+sudo journalctl -u technogo-collector -f
+```
+
+API va bot bir `/srv/technogo/.env` hamda bir doimiy diskdan foydalanishi kerak.
+Frontier bazasi ham, asosiy indeks ham ommaviy static fayl sifatida berilmaydi.
+
 Holat: kod domen uchun tayyor. DNS va tashqi serverga joylashtirish alohida bajarilishi kerak.
 Tekshiruvda domen NS yozuvlari `dns1.p01.nsone.net`–`dns4.p01.nsone.net` bo'ldi;
 root A/AAAA va www yozuvlari topilmadi. Hech qanday DNS yozuvi o'zgartirilmadi.

@@ -72,6 +72,39 @@ def run_crawl(service,urls):
     return asyncio.run(work())
 
 
+def test_continuous_collector_follows_links_persists_and_ranks(live):
+    root, child = 'https://example.org/start', 'https://example.org/detail'
+    live.session.pages[root] = page().replace('</main>', f'<a href="{child}">Detailed research</a></main>')
+    live.session.pages[child] = page(TEXT + ' Renewable energy research explains solar systems in detail.')
+    assert live.collector.enqueue([root, root, 'https://youtube.com/watch?v=bad', 'http://127.0.0.1/private']) == 1
+
+    async def work():
+        first = await live.collector.run_batch()
+        assert first['indexed'] == 1 and first['discovered'] == 1
+        second = await live.collector.run_batch()
+        assert second['indexed'] == 1
+        assert live.engine.search('renewable energy')['results'][0]['url'] == child
+        assert live.collector.queue.counts() == {'done': 2}
+        assert live.collector.queue.claim() == []
+    asyncio.run(work())
+
+
+def test_collector_preserves_robots_noindex_and_nofollow(live):
+    blocked = 'https://example.org/blocked'
+    hidden = 'https://example.org/hidden'
+    nofollow = 'https://example.org/nofollow'
+    child = 'https://example.org/not-followed'
+    live.session.pages[hidden] = page(meta='<meta name="robots" content="noindex">')
+    live.session.pages[nofollow] = page(meta='<meta name="robots" content="nofollow">').replace('</main>', f'<a href="{child}">Link</a></main>')
+    live.collector.enqueue([blocked, hidden, nofollow])
+    report = asyncio.run(live.collector.run_batch())
+    assert report['robots_blocked'] >= 1
+    assert report['indexed'] == 1
+    assert report['discovered'] == 0
+    assert blocked not in live.session.calls and child not in live.session.calls
+    assert live.collector.queue.counts() == {'done': 1, 'retry': 2}
+
+
 def test_native_worker_indexes_updates_and_deduplicates(live):
     url='https://example.org/research'
     live.session.pages[url]=page()

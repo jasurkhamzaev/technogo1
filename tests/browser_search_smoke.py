@@ -30,6 +30,7 @@ def run():
             page.on('pageerror',lambda error: errors.append(str(error)))
             page.goto(f'http://127.0.0.1:{port}/?q=Maqsad',wait_until='domcontentloaded')
             page.wait_for_function("() => document.querySelectorAll('.result-card').length === 20")
+            assert page.locator('#liveSearchStatus').count() == 0
             (ROOT/'.qa').mkdir(exist_ok=True)
             page.screenshot(path=str(ROOT/'.qa/search-desktop-compact.png'))
             feedback = page.locator('.result-feedback').first

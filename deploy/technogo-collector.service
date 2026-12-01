@@ -1,0 +1,21 @@
+[Unit]
+Description=TechnoGOBot continuous web collection and indexing
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=technogo
+Group=technogo
+WorkingDirectory=/srv/technogo
+EnvironmentFile=/srv/technogo/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/srv/technogo/.venv/bin/python main.py collect
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

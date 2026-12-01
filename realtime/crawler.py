@@ -131,6 +131,8 @@ def trace_config(runtime):
                 except (ValueError,TypeError):
                     seconds=60
             runtime._host_cooldown[hostname_of(str(params.response.url))]=monotonic()+max(1,seconds)
+            await asyncio.to_thread(runtime.collector.queue.postpone_host,
+                                    hostname_of(str(params.response.url)), max(1,seconds))
     trace.on_request_redirect.append(redirect)
     trace.on_request_end.append(response)
     return trace

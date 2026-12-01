@@ -40,8 +40,13 @@ def run():
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto(f'http://127.0.0.1:{port}/?q=Python+programming',wait_until='domcontentloaded')
-            page.locator('#liveSearchStatus').wait_for()
-            page.locator('#liveSearchStatus').filter(has_text='indekslandi').wait_for(timeout=45000)
+            with page.expect_response(lambda response: '/api/search/live?' in response.url, timeout=45000) as live_response:
+                # Start a fresh search while listening for the real indexing response.
+                page.reload(wait_until='domcontentloaded')
+            live_result=live_response.value.json()
+            assert live_result['live']['indexed']>0, live_result['live']
+            page.locator('.result-indexed-at').first.wait_for(timeout=10000)
+            assert page.locator('#liveSearchStatus').count()==0
             assert page.locator('.result-title').count()>0
             assert page.locator('.result-indexed-at').count()>0
             page.screenshot(path=str(folder/'live-search-desktop.png'))
@@ -53,7 +58,7 @@ def run():
             page.screenshot(path=str(folder/'live-search-mobile.png'))
             assert not errors,errors
             print(json.dumps({'status':'PASS','real_results':len(result['results']),'ranked_by':result['ranked_by'],
-                              'message':page.locator('#liveSearchStatus').inner_text(),'page_errors':errors,'artifacts':str(folder)},ensure_ascii=True))
+                              'live':live_result['live'],'page_errors':errors,'artifacts':str(folder)},ensure_ascii=True))
             browser.close()
     finally:
         server.should_exit=True
