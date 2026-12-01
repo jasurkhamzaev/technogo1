@@ -1,0 +1,36 @@
+# Credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+!.env.live.example
+!.env.production.example
+*.pem
+*.key
+.aws/
+.agents/
+.codex/
+
+# Local accounts, crawl data, indices and SQLite sidecars
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+technogo_users.json
+technogo_index.json
+technogo_index_v3.jsonl
+technogo_crawl_stats*.json
+search_queries.log
+logs/
+
+# Generated artifacts and local tools
+.qa/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vscode/
+node_modules/
+.DS_Store
+Thumbs.db

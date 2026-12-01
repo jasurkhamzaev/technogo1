@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><!-- PAGE_TITLE --> | TechnoGO</title>
+    <meta name="description"
+        content="TechnoGO - O'zbekistonning eng tezkor va xavfsiz milliy qidiruv tizimi. Ma'lumotlarni zumda va xavfsiz holda toping.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#06275f">
+
+    <!-- LCP rasmni oldindan yuklash -->
+
+    <link rel="icon" href="/static/favicon.ico" type="image/png">
+    
+    <!-- TO‘G‘RI CSS YO‘LI -->
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/landing.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    </noscript>
+
+    <!-- Lucide Icons -->
+    <script src="/static/vendor/lucide.min.js"></script>
+
+</head>
+
+<body class="page-interior">
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-left">
+            <a href="/" class="logo-text" id="navLogo">
+                <span class="brand-symbol" aria-hidden="true"></span>
+                <span class="brand-name">Techno<span>GO</span></span>
+            </a>
+        </div>
+        <div class="landing-nav" aria-label="Asosiy navigatsiya">
+            <a href="/" data-i18n="nav_search">Qidiruv</a>
+            <a href="/about" data-i18n="nav_about">Biz haqimizda</a>
+            <a href="/technology" data-i18n="nav_tech">Texnologiya</a>
+            <a href="/features" data-i18n="nav_features">Imkoniyatlar</a>
+        </div>
+        <div class="nav-right">
+            <button id="themeToggle" title="Mavzuni o'zgartirish" aria-label="Mavzuni o'zgartirish">
+                <i data-lucide="sun"></i>
+            </button>
+            <div class="language-control">
+            <i data-lucide="globe-2" aria-hidden="true"></i>
+            <select id="langSwitch"
+                aria-label="Tilni tanlash">
+                <option value="uz">Uz</option>
+                <option value="en">En</option>
+                <option value="ru">Ru</option>
+                <option value="qr">Qr</option>
+            </select>
+            </div>
+            <div class="nav-auth" id="navAuthContainer">
+                <button class="user-trigger auth-trigger" data-action="login" aria-label="Tizimga kirish"
+                    data-i18n="login_btn">
+                    Tizimga kirish
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="landing-continuation standalone-content" id="pageContent">
+        <!-- PAGE_CONTENT -->
+    </main>
+
+    <!-- Overlay & Sidebar -->
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo"><span>T</span> ID</div>
+            <i data-lucide="x" class="sidebar-close" onclick="toggleSidebar()"></i>
+        </div>
+        <div class="sidebar-login-card" style="margin-bottom:20px;">
+            <p style="font-size: 14px; color: #8b8e94; margin-bottom: 10px;">Xatcho'plaringizni saqlash uchun</p>
+            <button class="user-trigger auth-trigger" data-action="login"
+                style="width: 100%; padding: 10px; border-radius: 8px; border:none; background: #fff; cursor: pointer; font-weight: bold; color: #000;">
+                Tizimga kirish
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-nav-item" onclick="tidNavigate('home'); return false;"><i data-lucide="home"></i> Bosh sahifa</a>
+            <a href="#" class="sidebar-nav-item" onclick="tidNavigate('mail'); return false;"><i data-lucide="mail"></i> Pochta</a>
+            <a href="#" class="sidebar-nav-item" onclick="tidNavigate('settings'); return false;"><i data-lucide="settings"></i> Sozlamalar</a>
+            <a href="#" class="sidebar-nav-item" onclick="tidNavigate('profile'); return false;"><i data-lucide="user"></i> Profil</a>
+            <a href="#" class="sidebar-nav-item" onclick="tidNavigate('products'); return false;"><i data-lucide="layers"></i> Mahsulotlar</a>
+        </nav>
+        <div class="tid-content" id="tidContent"></div>
+    </aside>
+
+    <footer class="footer" id="mainFooter">
+        <div class="footer-content">
+            <div class="footer-intro">
+                <a class="footer-brand" href="/" aria-label="TechnoGO bosh sahifa"><span class="brand-symbol" aria-hidden="true"></span><span class="brand-name">Techno<span>GO</span></span></a>
+                <p data-i18n="footer_about">Bilimga yo‘l shu yerdan boshlanadi. O‘zbekiston va dunyo bo‘ylab ma’lumotlarni o‘z tilingizda toping.</p>
+                <span class="footer-location"><i data-lucide="map-pin" aria-hidden="true"></i><span data-i18n="footer_country">O‘zbekiston</span></span>
+            </div>
+            <div class="footer-column">
+                <h2>TechnoGO</h2>
+                <a href="/about" data-i18n="nav_about">Biz haqimizda</a>
+                <a href="/technology" data-i18n="nav_tech">Texnologiya</a>
+                <a href="/features" data-i18n="nav_features">Imkoniyatlar</a>
+                <a href="/coverage" data-i18n="nav_coverage">Qamrov</a>
+            </div>
+            <div class="footer-column">
+                <h2 data-i18n="nav_more">Yana</h2>
+                <a href="/developers" data-i18n="footer_developers">Dasturchilar uchun</a>
+                <a href="/name">TechnoGO nomi</a>
+                <a href="/technology">TORA</a>
+            </div>
+            <div class="footer-column" id="footerHelp">
+                <h2 data-i18n="footer_help">Yordam</h2>
+                <p data-i18n="footer_help_text">So‘rovingizni kiriting va Enter tugmasini bosing. Natijalarni rasm, video, xarita yoki boshqa bo‘limlar orqali ko‘ring.</p>
+                <a href="/help" data-i18n="footer_help">Yordam</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 TechnoGO</span>
+            <div class="footer-policies">
+                <a href="/privacy" data-i18n="footer_privacy">Maxfiylik</a>
+                <a href="/terms" data-i18n="footer_terms">Foydalanish shartlari</a>
+            </div>
+            <span class="footer-made"><span class="uzbekistan-flag" aria-hidden="true"></span><span data-i18n="footer_made">O‘zbekistonda yaratilgan</span></span>
+        </div>
+    </footer>
+
+    <!-- TO‘G‘RI JS YO‘LI -->
+    <script defer src="/static/script.js"></script>
+
+    <script defer src="/static/auth-ui.js"></script>
+
+</body>
+
+</html>

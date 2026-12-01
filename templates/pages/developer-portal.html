@@ -1,0 +1,14 @@
+<section class="content-width prose-page developer-portal">
+    <span class="section-eyebrow" data-i18n="footer_developers">Dasturchilar uchun</span><h1>API hujjatlari</h1>
+    <p class="page-lead">TechnoGO bilan tizimga kirdingiz. Qidiruv API’sini o‘rganing va ilovangizga ulang.</p>
+    <div class="tools-grid">
+        <article class="tool-card"><span class="content-icon"><i data-lucide="code-2" aria-hidden="true"></i></span><h2>Interaktiv hujjatlar</h2><p>Endpointlar, parametrlar va javoblarni Swagger UI orqali ko‘ring.</p><a class="content-button" href="/developers/docs">Swagger UI’ni ochish</a></article>
+        <article class="tool-card"><span class="content-icon cyan"><i data-lucide="book-open" aria-hidden="true"></i></span><h2>API qo‘llanmasi</h2><p>Endpoint va ma’lumot turlarini ReDoc ko‘rinishida o‘qing.</p><a class="content-button" href="/developers/redoc">ReDoc’ni ochish</a></article>
+        <article class="tool-card"><span class="content-icon orange"><i data-lucide="file-json" aria-hidden="true"></i></span><h2>OpenAPI sxemasi</h2><p>Integratsiya vositalari uchun API sxemasini JSON shaklida oling.</p><a class="content-button" href="/developers/openapi.json">OpenAPI JSON</a></article>
+    </div>
+    <h2>Birinchi so‘rov</h2><p>Quyidagi misol qidiruvga so‘rov yuboradi. Interaktiv hujjatlarda barcha mavjud parametrlarni ko‘rishingiz mumkin.</p>
+    <pre><code>fetch('/api/search?q=' + encodeURIComponent('O‘zbekiston'))
+  .then(response =&gt; response.json())
+  .then(data =&gt; console.log(data.results));</code></pre>
+    <a href="/dashboard">Hisobni boshqarish</a>
+</section>

@@ -1,0 +1,64 @@
+TECHNOGO AUDIT & WORK REPORT — 2026-12-01
+
+1. FIXED ISSUES
+- robots.txt was not exposed by the backend and referenced yourdomain.uz.
+- HTTPS login now sets Secure cookies; local HTTP login remains supported.
+
+2. IMPLEMENTED FEATURES
+- technogo.uz canonical metadata, public-only sitemap, configurable public origin.
+- Caddy HTTPS/reverse proxy configuration and single-worker systemd service.
+- Production env example; no production credentials embedded.
+- index_site.py sends public pages through native bot -> existing SQLite/FTS.
+- Existing TORA, crawler, URL/content filters and blocked sources unchanged.
+  All protected source hashes matched .qa/live-protected-hashes.json.
+
+3. EXECUTED TESTS & COMMANDS
+- python3 -m pytest tests -q -p no:cacheprovider: 105 passed.
+  One existing Starlette/httpx deprecation warning.
+- python3 -m compileall -q public_site.py index_site.py api.py web_pages.py auth/auth_service.py
+- python3 tests/smoke_live_internet.py: PASS, 2 real Wikipedia pages indexed.
+  Report also recorded 2 fetch errors, 1 robots block and crawl budget reached;
+  partial source failures did not prevent persisted local retrieval.
+- python3 tests/browser_search_smoke.py: PASS, no page errors.
+- python3 tests/browser_identity_smoke.py: PASS, no page errors.
+- python3 index_site.py: no successful index; 9 robots blocks, 0 documents.
+- Local HTTP checks: /api/health, /robots.txt, /sitemap.xml, /about,
+  /?q=Python all HTTP 200; query page has noindex header.
+
+4. VERIFIED END-TO-END FLOWS
+- Real Internet -> TechnoGOBot -> SQLite/FTS -> TORA -> persisted local results.
+- Browser: real local results, pagination, stale-response protection, mobile.
+- Browser: registration, login/autofill, bad-password retry, session, profile,
+  service activation and mobile navigation.
+- HTTPS TestClient: Secure/HttpOnly cookie -> authenticated account access.
+- Public sitemap URLs -> actual pages with matching canonical metadata.
+
+5. REMAINING ISSUES
+- This is not a full new startup audit or ranking benchmark.
+- Sessions remain in memory; production service uses one worker.
+- Caddy/systemd files are prepared but not installed on a remote server.
+- Public HTTPS, certificate issuance and public domain crawl are unverified.
+
+6. EXTERNAL BLOCKERS & REQUIREMENTS
+BLOCKED: public technogo.uz deployment and domain-specific indexing.
+Cloudflare DNS-over-HTTPS query: root A/AAAA absent, www A/CNAME NXDOMAIN.
+NS: dns1.p01.nsone.net through dns4.p01.nsone.net. No DNS writes performed.
+Native bot failed closed when robots could not be reached for the domain.
+Required: actual hosting/VPS target and authorized DNS/hosting connection.
+No target IP, DNS credentials or TechnoGO hosting connection was available.
+Render connection was suggested through Plugin Management, not connected.
+Next action: supply hosting/public IP and DNS service name, or connect Render.
+Do not send secrets in chat. Deployment instructions are in deploy/README.md.
+Verification after deployment: public HTTPS health/robots/sitemap -> run
+index_site.py -> search indexed public pages through /api/search.
+
+7. ARCHITECTURE STATUS MATRIX
+Crawler                PASS (real external crawl; domain crawl BLOCKED)
+HTML Parser            PASS (real external HTML)
+Storage Layer          PASS (isolated real SQLite persistence)
+Indexer                PASS (real external content)
+TORA Engine            PASS (retrieval + regression tests; no benchmark claim)
+Search API             PASS (tests, live server and browser)
+Frontend UI            PASS (browser desktop/mobile)
+End-to-End Integration PASS locally; public domain BLOCKED
+Automated Test Suite   PASS (105 tests and browser smoke checks)

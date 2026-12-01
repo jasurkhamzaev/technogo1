@@ -1,0 +1,8 @@
+technogo.uz {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8002
+}
+
+www.technogo.uz {
+    redir https://technogo.uz{uri} permanent
+}

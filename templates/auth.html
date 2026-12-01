@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#061b3b"><meta name="robots" content="noindex"><title><!-- PAGE_TITLE --> | TechnoGO</title><link rel="icon" href="/static/favicon.ico"><link rel="stylesheet" href="/static/identity.css"><script defer src="/static/vendor/lucide.min.js"></script><script defer src="/static/identity-auth.js"></script></head>
+<body class="identity-auth">
+    <header class="identity-header"><a class="identity-brand" href="/"><img src="/static/brand-mark.svg" alt="" width="42" height="42"><span>Techno<span>GO</span></span></a><a class="quiet-link" href="/help"><i data-lucide="circle-help"></i> Yordam</a></header>
+    <main class="auth-stage">
+        <section class="auth-story"><span class="eyebrow">BITTA HISOB. YANGI IMKONIYATLAR.</span><h1>Sizning dunyongiz.<br>Sizning <span>TechnoGO</span>’ingiz.</h1><p>Qidiring, kashf eting va kerakli xizmatlarni bir joyda boshqaring. Barchasi o‘z tilingizda.</p><div class="story-services"><span><i data-lucide="search"></i>Qidiruv</span><span><i data-lucide="map-pin"></i>Xaritalar</span><span><i data-lucide="languages"></i>Tarjimon</span></div><div class="story-caption"><i data-lucide="map-pin"></i><div><strong>Samarqanddan ilhomlangan.</strong><span>Kelajak uchun yaratilgan.</span></div></div></section>
+        <section class="auth-panel" aria-labelledby="authHeading">
+            <a class="identity-brand panel-brand" href="/"><img src="/static/brand-mark.svg" alt="" width="42" height="42"><span>Techno<span>GO</span></span></a>
+            <div class="auth-tabs" id="authTabs"><a href="/login" id="loginTab">Kirish</a><a href="/register" id="registerTab">Hisob yaratish</a></div>
+            <div class="signup-steps" id="signupSteps" hidden><span class="active">Hisob</span><span>Xizmatlar</span><span>Tayyor</span></div>
+            <h2 id="authHeading">Xush kelibsiz!</h2><p class="panel-description" id="authDescription">TechnoGO hisobingizga kiring.</p>
+            <div id="authFeedback" class="feedback" role="status" hidden></div>
+            <form id="identityForm" method="post">
+                <label id="usernameField" hidden>Foydalanuvchi nomi<div class="input-shell"><i data-lucide="user-round"></i><input name="username" autocomplete="username" minlength="3" maxlength="50" placeholder="masalan: javohirbek" pattern="[A-Za-z0-9_]+"><span class="field-hint" title="Harf, raqam va pastki chiziq">@</span></div></label>
+                <label>Email<div class="input-shell"><i data-lucide="mail"></i><input type="email" name="email" autocomplete="email" required placeholder="siz@example.com"></div></label>
+                <label>Parol<div class="input-shell"><i data-lucide="lock-keyhole"></i><input type="password" name="password" autocomplete="current-password" required minlength="6" maxlength="100" placeholder="Parolingizni kiriting"><button class="password-eye" type="button" id="togglePassword" aria-label="Parolni ko‘rsatish"><i data-lucide="eye"></i></button></div></label>
+                <div class="password-meter" id="passwordMeter" hidden><div><span></span><span></span><span></span><span></span></div><small id="passwordHint">Kamida 6 ta belgi, harf va raqam.</small></div>
+                <label class="check-label" id="termsField" hidden><input type="checkbox" name="terms"><span><a href="/terms" target="_blank" rel="noopener">Foydalanish shartlari</a> va <a href="/privacy" target="_blank" rel="noopener">maxfiylik</a> bilan tanishdim.</span></label>
+                <button class="identity-primary" id="authSubmit" type="submit">Tizimga kirish</button>
+            </form>
+            <div id="onboardingServices" hidden><div id="onboardingCatalog" class="onboarding-catalog"></div><button class="identity-primary" id="saveOnboarding" type="button">Davom etish</button></div>
+            <div id="onboardingReady" hidden><div class="ready-symbol"><i data-lucide="check"></i></div><div id="readyName"></div><p>Xizmatlaringiz tayyor. Hisobingizni o‘zingizga moslang.</p><a class="identity-primary" id="readyLink" href="/account">Hisobimga o‘tish</a></div>
+            <p class="auth-switch" id="authSwitch">Hisobingiz yo‘qmi? <a href="/register">Hisob yaratish</a></p>
+            <div class="auth-assurance"><i data-lucide="shield-check"></i> Hisobingiz, xizmatlaringiz va sozlamalaringiz — bir joyda.</div>
+        </section>
+    </main>
+    <footer class="identity-auth-footer"><span>© 2026 TechnoGO</span><div><a href="/privacy">Maxfiylik</a><a href="/terms">Foydalanish shartlari</a><a href="/">Qidiruvga qaytish</a></div></footer>
+</body></html>

@@ -1,0 +1,34 @@
+# ============================================================
+# TechnoGO Search Engine - robots.txt
+# ============================================================
+# Bot: TechnoGOBot/1.0
+# Website: https://technogo.uz/
+# ============================================================
+
+User-agent: TechnoGOBot
+Allow: /
+
+User-agent: TechnoGOBot/1.0
+Allow: /
+
+# Barcha boshqa botlarga ham ruxsat (ixtiyoriy)
+User-agent: *
+Allow: /
+
+# Keraksiz papkalarni yopish (agar kerak bo‘lsa)
+Disallow: /admin/
+Disallow: /private/
+Disallow: /tmp/
+Disallow: /cgi-bin/
+Disallow: /*.json$
+Disallow: /*.xml$
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+
+# Crawl-delay (ixtiyoriy, server yukini kamaytirish uchun)
+Crawl-delay: 1
+
+# Sitemap (agar bor bo‘lsa)
+Sitemap: https://technogo.uz/sitemap.xml
